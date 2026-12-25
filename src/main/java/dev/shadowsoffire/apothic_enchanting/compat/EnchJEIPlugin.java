@@ -24,6 +24,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -41,8 +42,9 @@ public class EnchJEIPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration reg) {
         Registry<Enchantment> enchants = Minecraft.getInstance().level.registryAccess().registryOrThrow(Registries.ENCHANTMENT);
-        Holder<Enchantment> randomEnch = enchants.getRandomElementOf(EnchantmentTags.IN_ENCHANTING_TABLE, Minecraft.getInstance().level.random).orElse(enchants.getAny().get());
-        Holder<Enchantment> randomCurse = enchants.getRandomElementOf(EnchantmentTags.CURSE, Minecraft.getInstance().level.random).orElse(enchants.getAny().get());
+        RandomSource safeRandom = RandomSource.createThreadSafe();
+        Holder<Enchantment> randomEnch = enchants.getRandomElementOf(EnchantmentTags.IN_ENCHANTING_TABLE, safeRandom).orElse(enchants.getAny().get());
+        Holder<Enchantment> randomCurse = enchants.getRandomElementOf(EnchantmentTags.CURSE, safeRandom).orElse(enchants.getAny().get());
 
         ItemStack enchDiaSword = new ItemStack(Items.DIAMOND_SWORD);
         enchDiaSword.enchant(randomEnch, 1);
